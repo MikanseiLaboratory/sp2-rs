@@ -12,7 +12,7 @@ Windows 上で wgpu（DX12 または Vulkan）から Resolume などの標準 Sp
 - 受信側（または送信側）が wgpu の DX12 / Vulkan バックエンドを使う
 - 受信アプリが Resolume など既存の D3D11 送信と相互運用する
 
-対象外は、自前の D3D11 デバイスだけで完結する経路と、macOS の Syphon / IOSurface である。後者は実装があるが実機未確認で、本稿では扱わない。
+対象外は、自前の D3D11 デバイスだけで完結する経路と、macOS の Syphon / IOSurface である。後者は `sp2-syphon` に実装があるが、本稿では扱わない。
 
 ## 2. Spout が渡すハンドルを D3D12 は開けない
 

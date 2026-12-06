@@ -23,7 +23,11 @@ Pure Rust [Spout2](https://spout.zeal.co/) (Windows) / [Syphon](https://syphon.g
 | [`sp2-syphon`](crates/sp2-syphon) | Syphon (macOS) |
 | [`sp2-wgpu`](crates/sp2-wgpu) | wgpu (D3D12 / Vulkan / Metal) |
 
-Linux returns `Error::Unsupported`. macOS is untested. The Syphon backend is implemented, but it has not been run on a Mac. If you try it, call `sp2::pump_events` from the main thread so server discovery works.
+Linux returns `Error::Unsupported`. macOS uses Syphon (IOSurface +
+`CFMessagePort`). Applications that do not run a Cocoa event loop must call
+`sp2::pump_events` from the main thread so server discovery works. The
+backend's runtime path is covered by `crates/sp2-syphon/tests/roundtrip.rs`,
+which `cargo test` runs on the macOS CI job.
 
 ## Usage
 
@@ -58,10 +62,10 @@ if receiver.receive()?.is_some() {
 
 ## Examples
 
-Windows, from the repo root. Pair a sender and a receiver in two terminals.
-Each example accepts `--help`. macOS is untested.
+From the repo root. Pair a sender and a receiver in two terminals. Each example
+accepts `--help`. On Windows the examples use Spout, on macOS they use Syphon.
 
-These also talk to existing Spout apps (Resolume, TouchDesigner, OBS, …).
+These also talk to existing Spout / Syphon apps (Resolume, TouchDesigner, OBS, …).
 
 ![`wgpu_receiver` showing Resolume Avenue's composition next to `wgpu_sender`](docs/spout2_resolume.jpg)
 
@@ -88,7 +92,7 @@ cargo run -p sp2-wgpu --example wgpu_receiver -- "sp2 wgpu Sender"
 cargo run -p sp2-wgpu --example relay -- "sp2 wgpu Sender" "sp2 Relay"
 ```
 
-Pick the wgpu backend with `WGPU_BACKEND` (`dx12` / `vulkan` / `metal`). On Windows both Vulkan and DX12 copy on the GPU. See [docs/README.md](docs/README.md) for why the shared texture cannot be sampled in place.
+Pick the wgpu backend with `WGPU_BACKEND` (`dx12` / `vulkan` / `metal`). On Windows both Vulkan and DX12 copy on the GPU. On macOS, Metal copies on the GPU too and can additionally expose the received IOSurface as a `wgpu::Texture` (`ReceiveMode::Shared`). See [docs/README.md](docs/README.md) for why the shared texture cannot be sampled in place.
 
 ```bash
 WGPU_BACKEND=vulkan cargo run -p sp2-wgpu --example wgpu_sender

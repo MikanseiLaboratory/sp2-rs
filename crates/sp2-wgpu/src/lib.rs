@@ -7,7 +7,7 @@
 //!
 //! | wgpu backend | path | notes |
 //! | --- | --- | --- |
-//! | Metal (macOS) | [`TransferPath::GpuCopy`] | The Syphon IOSurface is wrapped as a `wgpu::Texture` and frames are copied into an application-owned texture. Direct sampling is Metal-only and untested. |
+//! | Metal (macOS) | [`TransferPath::GpuCopy`] | The Syphon IOSurface is wrapped as a `wgpu::Texture` and frames are copied into an application-owned texture. Sampling the shared surface in place is available through [`ReceiveMode::Shared`] on Metal only. |
 //! | DX12 (Windows) | [`TransferPath::GpuCopy`] | A D3D11On12 device copies between wgpu resources and the Spout D3D11 shared texture, like the official `spoutDX12` helper. D3D12 cannot open Spout's legacy (KMT) handle directly. |
 //! | Vulkan (Windows) | [`TransferPath::GpuCopy`] | The legacy (KMT) handle is imported with `VK_KHR_external_memory_win32`, then copied into a wgpu-owned texture. Standard Spout does not provide Vulkan-compatible GPU synchronization for direct sampling. |
 //! | anything else | [`TransferPath::CpuCopy`] | Staging buffer read-back / `write_texture`. |
